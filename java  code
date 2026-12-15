@@ -1,0 +1,174 @@
+import java.util.Scanner;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+// Custom exception for division by zero
+class DivideByZeroException extends Exception {
+    DivideByZeroException(String message) {
+        super(message);
+    }
+}
+// Custom exception for overflow
+class OverflowException extends Exception {
+    OverflowException(String message) {
+        super(message);
+    }
+}
+public class SmartCalculator {
+    // Calculation method
+    static long calculate(long a, long b, char op)
+            throws DivideByZeroException, OverflowException {
+        try {
+            switch (op) {
+                case '+':
+                    return Math.addExact(a, b);
+                case '-':
+                    return Math.subtractExact(a, b);
+                case '*':
+                    return Math.multiplyExact(a, b);
+                case '/':
+                    if (b == 0) {
+                        throw new DivideByZeroException(
+                            "Cannot divide by zero!");
+                    }
+                    if (a == Long.MIN_VALUE && b == -1) {
+                        throw new OverflowException("Integer overflow occurred!");
+                    }
+                    return a / b;
+                default:
+                    throw new IllegalArgumentException("Invalid operator!");
+            }
+        }
+        catch (ArithmeticException e) {
+            throw new OverflowException("Overflow! Result is outside the long range.");
+        }
+    }
+    // Method to log every attempt
+    static void logAttempt(String message) {
+
+        String time = LocalDateTime.now().format(
+            DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss")
+        );
+
+        try (FileWriter fw = new FileWriter("calculator.log", true)) {
+            fw.write(time + " : " + message + "\n");
+        }
+        catch (IOException e) {
+            System.out.println("Unable to write log file!");
+        }
+    }
+    // Main method
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        while (true) {
+            String log = "Calculation attempt";
+            boolean exit = false;
+            try {
+                System.out.println("\n===== SMART CALCULATOR =====");
+                System.out.println("1. Addition");
+                System.out.println("2. Subtraction");
+                System.out.println("3. Multiplication");
+                System.out.println("4. Division");
+                System.out.println("5. Exit");
+                System.out.print("Enter choice: ");
+                int choice = Integer.parseInt(sc.nextLine());
+                if (choice == 5) {
+                    log = "User exited calculator";
+                    exit = true;
+                }
+                else {
+                    char op;
+                    switch (choice) {
+                        case 1: op = '+'; break;
+                        case 2: op = '-'; break;
+                        case 3: op = '*'; break;
+                        case 4: op = '/'; break;
+                        default:
+                            throw new IllegalArgumentException(
+                                "Invalid menu choice!");
+                    }
+
+                    System.out.print("Enter first number: ");
+                    long a = Long.parseLong(sc.nextLine());
+                    System.out.print("Enter second number: ");
+                    long b = Long.parseLong(sc.nextLine());
+                    long result = calculate(a, b, op);
+                    System.out.println("Result = " + result);
+                    log = a + " " + op + " " + b + " = " + result;
+                }
+            }
+            catch (NumberFormatException e) {
+                System.out.println("Error: Enter valid long integer values only!");
+                log = "Invalid or out-of-range input";
+            }
+            catch (DivideByZeroException e) {
+                System.out.println("Error: " + e.getMessage());
+                log = "Division by zero error";
+            }
+            catch (OverflowException e) {
+                System.out.println("Error: " + e.getMessage());
+                log = "Arithmetic overflow error";
+            }
+            catch (IllegalArgumentException e) {
+                System.out.println("Error: " + e.getMessage());
+                log = "Invalid menu choice";
+            }
+            finally {
+                logAttempt(log);
+                System.out.println("Attempt logged!");
+            }
+            if (exit) {
+                break;
+            }
+        }
+        sc.close();
+        System.out.println("Calculator closed successfully.");
+    }
+}
+
+
+8. Program Output
+===== SMART CALCULATOR =====
+1. Addition
+2. Subtraction
+3. Multiplication
+4. Division
+5. Exit
+Enter choice: 4
+Enter first number: 10
+Enter second number: 0
+Error: Cannot divide by zero!
+Attempt logged!
+
+===== SMART CALCULATOR =====
+1. Addition
+2. Subtraction
+3. Multiplication
+4. Division
+5. Exit
+Enter choice: abc
+Error: Enter valid long integer values only!
+Attempt logged!
+
+===== SMART CALCULATOR =====
+1. Addition
+2. Subtraction
+3. Multiplication
+4. Division
+5. Exit
+Enter choice: 1
+Enter first number: 9223372036854775807
+Enter second number: 1
+Error: Overflow! Result is outside the long range.
+Attempt logged!
+
+===== SMART CALCULATOR =====
+1. Addition
+2. Subtraction
+3. Multiplication
+4. Division
+5. Exit
+Enter choice: 6
+Error: Invalid menu choice!
+Attempt logged!
